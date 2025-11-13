@@ -4,6 +4,8 @@ Una aplicació web privada per seguir i visualitzar els teus viatges en un mapa 
 
 A private web application to track and visualize your travels on an interactive map.
 
+Implementada usant Claude Code for Web a peticio d'[Arnau Cangros](https://x.com/acangros)
+
 ## ✨ Característiques / Features
 
 - 🗺️ **Mapa interactiu** amb Leaflet.js (OpenStreetMap)
