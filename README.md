@@ -45,11 +45,18 @@ cd arnau-web-viatges
 
 ### 2. Instal·lar dependències / Install dependencies
 
+Aquest projecte usa **npm workspaces** per gestionar les dependències del monorepo.
+
+This project uses **npm workspaces** to manage monorepo dependencies.
+
 ```bash
+# Des de l'arrel del projecte / From project root
 npm install
-cd server && npm install
-cd ../client && npm install
 ```
+
+Aquesta única comanda instal·larà totes les dependències del projecte (client, server i arrel).
+
+This single command will install all dependencies for the entire project (client, server, and root).
 
 ### 3. Configurar variables d'entorn / Configure environment variables
 
@@ -106,9 +113,13 @@ La primera vegada que accedeixis a l'aplicació, se't demanarà que estableixis 
 
 ## 📂 Estructura del Projecte / Project Structure
 
+Aquest és un **monorepo** gestionat amb npm workspaces.
+
+This is a **monorepo** managed with npm workspaces.
+
 ```
 arnau-web-viatges/
-├── client/                 # Frontend React
+├── client/                 # Frontend React (npm workspace)
 │   ├── src/
 │   │   ├── components/    # Components React
 │   │   ├── types.ts       # Definicions TypeScript
@@ -116,14 +127,14 @@ arnau-web-viatges/
 │   │   ├── App.tsx        # Component principal
 │   │   └── main.tsx       # Punt d'entrada
 │   └── package.json
-├── server/                 # Backend Express
+├── server/                 # Backend Express (npm workspace)
 │   ├── src/
 │   │   ├── database.ts    # Configuració SQLite
 │   │   ├── geocoding.ts   # Servei de geocodificació
 │   │   └── index.ts       # Servidor Express
 │   ├── data/              # Base de dades SQLite (auto-creada)
 │   └── package.json
-├── package.json           # Scripts principals
+├── package.json           # Scripts principals + workspaces config
 └── README.md
 ```
 
