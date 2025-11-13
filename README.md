@@ -105,6 +105,77 @@ npm start
 
 Després de construir, pots servir els fitxers estàtics del client (`client/dist`) amb qualsevol servidor web (nginx, Apache, etc.) i executar el servidor backend.
 
+### 🐳 Docker (Recomanat per a Producció / Recommended for Production)
+
+La manera més fàcil d'executar l'aplicació és utilitzant Docker. Només necessites tenir Docker instal·lat.
+
+The easiest way to run the application is using Docker. You only need Docker installed.
+
+#### Pas 1: Instal·lar Docker / Step 1: Install Docker
+
+Si no tens Docker instal·lat, el script `run.sh` et mostrarà instruccions per a la teva plataforma.
+
+If you don't have Docker installed, the `run.sh` script will show you instructions for your platform.
+
+**Enllaços ràpids / Quick links:**
+- **Windows**: https://www.docker.com/products/docker-desktop/
+- **macOS**: https://www.docker.com/products/docker-desktop/
+- **Linux**: https://docs.docker.com/engine/install/
+
+#### Pas 2: Executar l'aplicació / Step 2: Run the application
+
+```bash
+# Fer el script executable (només la primera vegada, Linux/macOS)
+# Make script executable (first time only, Linux/macOS)
+chmod +x run.sh
+
+# Executar l'aplicació / Run the application
+./run.sh
+```
+
+**A Windows amb Git Bash / On Windows with Git Bash:**
+```bash
+bash run.sh
+```
+
+Això farà:
+- ✅ Construir la imatge Docker (build dins del contenidor)
+- ✅ Crear el directori de dades per a la base de dades
+- ✅ Iniciar el contenidor amb la base de dades persistent
+- ✅ Obrir el port 3001
+
+This will:
+- ✅ Build the Docker image (build inside container)
+- ✅ Create the data directory for the database
+- ✅ Start the container with persistent database
+- ✅ Open port 3001
+
+**Accedir a l'aplicació / Access the application:**
+- Obre el navegador a / Open browser at: http://localhost:3001
+
+**La base de dades SQLite s'emmagatzema a** / **SQLite database is stored in**: `./data/travels.db`
+
+**Comandes útils / Useful commands:**
+```bash
+# Veure logs / View logs
+docker logs arnau-web-viatges-app
+
+# Seguir logs / Follow logs
+docker logs -f arnau-web-viatges-app
+
+# Parar aplicació / Stop application
+docker stop arnau-web-viatges-app
+
+# Iniciar aplicació / Start application
+docker start arnau-web-viatges-app
+
+# Eliminar contenidor / Remove container
+docker stop arnau-web-viatges-app && docker rm arnau-web-viatges-app
+
+# Reconstruir i reiniciar / Rebuild and restart
+./run.sh
+```
+
 ## 🔐 Autenticació / Authentication
 
 La primera vegada que accedeixis a l'aplicació, se't demanarà que estableixis una contrasenya. Aquesta contrasenya s'emmagatzema localment al navegador (localStorage).

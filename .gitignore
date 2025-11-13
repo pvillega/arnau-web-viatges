@@ -6,11 +6,13 @@ package-lock.json
 dist/
 build/
 
-# Database
-server/data/
-*.db
-*.db-shm
-*.db-wal
+# Database files (but keep the data directories)
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+data/*.db
+data/*.db-shm
+data/*.db-wal
 
 # Environment variables
 .env

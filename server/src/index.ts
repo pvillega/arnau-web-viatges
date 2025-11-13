@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import path from 'path';
 import { initDatabase, travelQueries, Travel } from './database';
 import { geocodeLocation, searchLocations } from './geocoding';
 import rateLimit from 'express-rate-limit';
@@ -9,10 +10,17 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const isProduction = process.env.NODE_ENV === 'production';
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve static files from client build in production
+if (isProduction) {
+  const clientBuildPath = path.join(__dirname, '../../client/dist');
+  app.use(express.static(clientBuildPath));
+}
 
 // Rate limiting for geocoding endpoint
 const geocodeLimiter = rateLimit({
@@ -222,6 +230,17 @@ app.get('/api/search-locations', geocodeLimiter, async (req: Request, res: Respo
   }
 });
 
+// Catch-all route to serve index.html for client-side routing (production only)
+if (isProduction) {
+  app.get('*', (req: Request, res: Response) => {
+    const clientBuildPath = path.join(__dirname, '../../client/dist/index.html');
+    res.sendFile(clientBuildPath);
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+  if (isProduction) {
+    console.log(`Serving client from http://localhost:${PORT}`);
+  }
 });
