@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Travel } from '../types';
+import { useState, useEffect, useRef } from 'react';
+import { Travel, GeocodingResult } from '../types';
+import { api } from '../api';
 import './TravelForm.css';
 
 interface TravelFormProps {
@@ -27,6 +28,12 @@ function TravelForm({ travel, onSave, onCancel }: TravelFormProps) {
     notes: ''
   });
 
+  const [suggestions, setSuggestions] = useState<GeocodingResult[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (travel) {
       setFormData({
@@ -38,6 +45,18 @@ function TravelForm({ travel, onSave, onCancel }: TravelFormProps) {
       });
     }
   }, [travel]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +74,48 @@ function TravelForm({ travel, onSave, onCancel }: TravelFormProps) {
     onSave(formData);
   };
 
+  const searchLocations = async (query: string) => {
+    if (query.length < 3) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const results = await api.searchLocations(query);
+      setSuggestions(results);
+      setShowSuggestions(results.length > 0);
+    } catch (error) {
+      console.error('Error searching locations:', error);
+      setSuggestions([]);
+      setShowSuggestions(false);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setFormData(prev => ({ ...prev, location_name: value }));
+
+    // Clear existing timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // Set new timeout for debounced search
+    searchTimeoutRef.current = setTimeout(() => {
+      searchLocations(value);
+    }, 500); // Wait 500ms after user stops typing
+  };
+
+  const handleSelectSuggestion = (suggestion: GeocodingResult) => {
+    setFormData(prev => ({ ...prev, location_name: suggestion.displayName }));
+    setShowSuggestions(false);
+    setSuggestions([]);
+  };
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
@@ -67,7 +128,7 @@ function TravelForm({ travel, onSave, onCancel }: TravelFormProps) {
       <h2>{travel ? 'Editar Viatge' : 'Nou Viatge'}</h2>
 
       <form onSubmit={handleSubmit}>
-        <div className="form-group">
+        <div className="form-group autocomplete-wrapper" ref={suggestionsRef}>
           <label htmlFor="location_name">
             Lloc *
           </label>
@@ -76,11 +137,28 @@ function TravelForm({ travel, onSave, onCancel }: TravelFormProps) {
             id="location_name"
             name="location_name"
             value={formData.location_name}
-            onChange={handleChange}
-            placeholder="Ciutat, regió o país"
+            onChange={handleLocationChange}
+            placeholder="Comença a escriure una ciutat, regió o país..."
             required
+            autoComplete="off"
           />
-          <small>Ex: Barcelona, Catalunya, Espanya</small>
+          <small>
+            {isSearching ? 'Cercant...' : 'Ex: Barcelona, París, Tokyo'}
+          </small>
+
+          {showSuggestions && suggestions.length > 0 && (
+            <div className="autocomplete-suggestions">
+              {suggestions.map((suggestion, index) => (
+                <div
+                  key={index}
+                  className="suggestion-item"
+                  onClick={() => handleSelectSuggestion(suggestion)}
+                >
+                  <div className="suggestion-name">📍 {suggestion.displayName}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="form-row">

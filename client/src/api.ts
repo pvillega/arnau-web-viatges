@@ -50,4 +50,12 @@ export const api = {
     if (!response.ok) throw new Error('Failed to geocode location');
     return response.json();
   },
+
+  // Search locations (autocomplete)
+  async searchLocations(query: string): Promise<GeocodingResult[]> {
+    if (query.length < 3) return [];
+    const response = await fetch(`${API_BASE}/search-locations?q=${encodeURIComponent(query)}`);
+    if (!response.ok) throw new Error('Failed to search locations');
+    return response.json();
+  },
 };

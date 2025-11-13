@@ -16,30 +16,34 @@ const db = new Database(dbPath);
 // Enable foreign keys
 db.pragma('foreign_keys = ON');
 
-// Create tables
+// Create tables immediately on module load
+db.exec(`
+  CREATE TABLE IF NOT EXISTS travels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    location_name TEXT NOT NULL,
+    country TEXT,
+    region TEXT,
+    city TEXT,
+    latitude REAL,
+    longitude REAL,
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    category TEXT NOT NULL,
+    notes TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_travels_dates ON travels(start_date, end_date);
+  CREATE INDEX IF NOT EXISTS idx_travels_category ON travels(category);
+`);
+
+console.log('Database initialized successfully');
+
+// Exported for backwards compatibility (no longer needed but keeping API consistent)
 export function initDatabase() {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS travels (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      location_name TEXT NOT NULL,
-      country TEXT,
-      region TEXT,
-      city TEXT,
-      latitude REAL,
-      longitude REAL,
-      start_date TEXT NOT NULL,
-      end_date TEXT NOT NULL,
-      category TEXT NOT NULL,
-      notes TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_travels_dates ON travels(start_date, end_date);
-    CREATE INDEX IF NOT EXISTS idx_travels_category ON travels(category);
-  `);
-
-  console.log('Database initialized successfully');
+  // Database is already initialized above
+  console.log('Database already initialized');
 }
 
 export interface Travel {

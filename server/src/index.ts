@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { initDatabase, travelQueries, Travel } from './database';
-import { geocodeLocation } from './geocoding';
+import { geocodeLocation, searchLocations } from './geocoding';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 
@@ -198,6 +198,27 @@ app.get('/api/geocode', geocodeLimiter, async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error geocoding:', error);
     res.status(500).json({ error: 'Failed to geocode location' });
+  }
+});
+
+// Search locations endpoint (autocomplete with rate limiting)
+app.get('/api/search-locations', geocodeLimiter, async (req: Request, res: Response) => {
+  try {
+    const query = req.query.q as string;
+
+    if (!query) {
+      return res.status(400).json({ error: 'Query parameter required' });
+    }
+
+    if (query.length < 3) {
+      return res.json([]);
+    }
+
+    const results = await searchLocations(query);
+    res.json(results);
+  } catch (error) {
+    console.error('Error searching locations:', error);
+    res.status(500).json({ error: 'Failed to search locations' });
   }
 });
 
